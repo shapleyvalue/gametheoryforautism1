@@ -1,0 +1,410 @@
+:root {
+    --primary-color: #4a6fa5;
+    --secondary-color: #6b8cbc;
+    --light-color: #f5f7fa;
+    --border-color: #ddd;
+    --shadow: 0 2px 5px rgba(0,0,0,0.1);
+    --success-color: #5cb85c;
+    --warning-color: #f0ad4e;
+    --danger-color: #d9534f;
+    --improve-color: #28a745; /* 提升-绿色 */
+    --decline-color: #dc3545;  /* 下降-红色 */
+    --stable-color: #6c757d;   /* 稳定-灰色 */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft YaHei", sans-serif;
+}
+
+body {
+    background-color: #f0f2f5;
+    color: #333;
+    line-height: 1.6;
+    padding: 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+header {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 10px;
+}
+
+.form-section {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+h2 {
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input[type="text"], select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.radio-group, .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 5px;
+}
+
+.radio-option, .checkbox-option {
+    display: flex;
+    align-items: center;
+}
+
+.radio-option input, .checkbox-option input {
+    margin-right: 5px;
+}
+
+.question-card {
+    background-color: var(--light-color);
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-left: 4px solid var(--secondary-color);
+    position: relative;
+}
+
+.question-text {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.options-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+}
+
+.score-display {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background-color: var(--primary-color);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+/* 新增：记录表格样式 */
+.records-section {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: #f8f9fa;
+}
+
+.records-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+}
+
+.records-table th, .records-table td {
+    padding: 12px 15px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+}
+
+.records-table th {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.records-table tr:nth-child(even) {
+    background-color: var(--light-color);
+}
+
+.comparison-result {
+    padding: 15px;
+    border-radius: 6px;
+    margin: 15px 0;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.improve {
+    background-color: rgba(40, 167, 69, 0.1);
+    border: 1px solid var(--improve-color);
+    color: var(--improve-color);
+}
+
+.decline {
+    background-color: rgba(220, 53, 69, 0.1);
+    border: 1px solid var(--decline-color);
+    color: var(--decline-color);
+}
+
+.stable {
+    background-color: rgba(108, 117, 125, 0.1);
+    border: 1px solid var(--stable-color);
+    color: var(--stable-color);
+}
+
+.clear-records-btn {
+    background-color: #e0e0e0;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.clear-records-btn:hover {
+    background-color: #d0d0d0;
+}
+
+.buttons {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px;
+    background-color: var(--light-color);
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+}
+
+#saveBtn {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+#saveBtn:hover {
+    background-color: var(--secondary-color);
+}
+
+#resetBtn {
+    background-color: #e0e0e0;
+}
+
+#resetBtn:hover {
+    background-color: #d0d0d0;
+}
+
+#printBtn {
+    background-color: #5cb85c;
+    color: white;
+}
+
+#printBtn:hover {
+    background-color: #4cae4c;
+}
+
+#exportBtn {
+    background-color: #f0ad4e;
+    color: white;
+}
+
+#exportBtn:hover {
+    background-color: #ec971f;
+}
+
+.instructions {
+    background-color: #fff8e1;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    border-left: 4px solid #ffc107;
+}
+
+.score-summary {
+    background-color: #e8f4f8;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    border-left: 4px solid #5bc0de;
+}
+
+.total-score {
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    margin: 10px 0;
+    color: var(--primary-color);
+}
+
+.score-interpretation {
+    margin-top: 15px;
+    padding: 10px;
+    background-color: white;
+    border-radius: 4px;
+}
+
+footer {
+    text-align: center;
+    padding: 15px;
+    color: #666;
+    font-size: 14px;
+}
+
+/* 跳转提示样式 */
+.redirect-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+}
+
+.redirect-notice {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    text-align: center;
+    min-width: 300px;
+}
+
+.redirect-notice h3 {
+    color: var(--primary-color);
+    margin-bottom: 15px;
+}
+
+.countdown {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--danger-color);
+    margin: 15px 0;
+}
+
+@media print {
+    .buttons, footer, .records-section, .redirect-overlay, .redirect-notice {
+        display: none;
+    }
+    
+    .container {
+        box-shadow: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .options-group {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .buttons {
+        flex-direction: column;
+    }
+    
+    button {
+        width: 100%;
+    }
+    
+    .score-display {
+        position: static;
+        display: inline-block;
+        margin-top: 10px;
+    }
+    
+    .records-table th, .records-table td {
+        padding: 8px 5px;
+        font-size: 14px;
+    }
+}
+
+.progress-bar {
+    height: 10px;
+    background-color: #e0e0e0;
+    border-radius: 5px;
+    margin: 10px 0;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: var(--primary-color);
+    width: 0%;
+    transition: width 0.5s;
+}
+
+.completion-status {
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.notification.success {
+    background-color: var(--success-color);
+}
+
+.notification.error {
+    background-color: var(--danger-color);
+}
+
+.notification.show {
+    opacity: 1;
+}

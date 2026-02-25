@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社交互惠反应量表(SRRS) - 带Excel导出功能</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="css/表单.css">
+</head>
+<body>
+    <div id="notification" class="notification"></div>
+    <!-- 新增遮罩层 -->
+    <div id="redirectOverlay" class="redirect-overlay"></div>
+    <!-- 跳转提示弹窗 -->
+    <div id="redirectNotice" class="redirect-notice">
+        <h3></h3>
+        <p></p>
+        <p class="countdown" id="countdown"></p>
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1>社交互惠反应量表(SRRS) - 带Excel导出功能</h1>
+            <p>基本信息填写与评分系统</p>
+        </header>
+        
+        <div class="form-section">
+            <h2>基本信息</h2>
+            
+            <div class="form-group">
+                <label for="childName">1. 小朋友姓名:</label>
+                <input type="text" id="childName" name="childName" required>
+            </div>
+            
+            <div class="form-group">
+                <label>2. 孩子的性别:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="male" name="gender" value="男" required>
+                        <label for="male">男</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="female" name="gender" value="女">
+                        <label for="female">女</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>3. 您孩子的年龄段:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="age2-4" name="ageGroup" value="2-4岁" required>
+                        <label for="age2-4">2~4</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="age5-7" name="ageGroup" value="5-7岁">
+                        <label for="age5-7">5~7</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="age8-10" name="ageGroup" value="8-10岁">
+                        <label for="age8-10">8~10</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="age11-15" name="ageGroup" value="11-15岁">
+                        <label for="age11-15">11~15</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>4. 填表人与小朋友的关系:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="parent" name="relationship" value="父母" required>
+                        <label for="parent">父母</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="grandparent" name="relationship" value="祖父母">
+                        <label for="grandparent">祖父母</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="relative" name="relationship" value="亲戚">
+                        <label for="relative">亲戚</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <div class="instructions">
+                <h2>说明:</h2>
+                <p>1. 请父母或者长期与孩子生活在一起并且熟悉孩子的其他人成人来评估孩子</p>
+                <p>2. 请尽量完成每一道题(共有22题)。</p>
+                <p>3. 计分方式: 根据孩子近期现作为评量标准，在程度量栏"1-没有""2-有时"，"3-经常"，"4-总是"中圈出最能表现儿童行为的选项。</p>
+                <p>4. 系统会自动计算总分，并提供初步分析。</p>
+                <p>5. 填写完成后可以导出为Excel文件。</p>
+                <p>6. 系统会保存历史记录并自动对比多次评估结果。</p>
+            </div>
+            
+            <div class="score-summary">
+                <h2>分数统计</h2>
+                <div class="completion-status" id="completionStatus">完成度: 0/22 题 (0%)</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="total-score">总分: <span id="totalScore">0</span> / 88</div>
+                <div class="score-interpretation" id="scoreInterpretation">
+                    请完成所有题目以查看分数解释
+                </div>
+            </div>
+            
+            <h2>评估题目</h2>
+            
+            <div id="questionsContainer">
+                <!-- 问题将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 新增：记录展示区域 -->
+        <div class="records-section">
+            <h2>评估记录与对比</h2>
+            <div id="comparisonResult" class="comparison-result" style="display: none;"></div>
+            <table class="records-table" id="recordsTable">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>评估日期</th>
+                        <th>小朋友姓名</th>
+                        <th>年龄段</th>
+                        <th>总分</th>
+                        <th>评估等级</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTableBody">
+                    <!-- 记录将动态生成 -->
+                </tbody>
+            </table>
+            <button class="clear-records-btn" id="clearRecordsBtn">清空所有评估记录</button>
+        </div>
+        
+        <div class="buttons">
+            <button id="saveBtn">保存表单</button>
+            <button id="resetBtn">重置表单</button>
+            <button id="printBtn">打印表单</button>
+            <button id="exportBtn">导出为Excel</button>
+            <!-- 新增提交按钮（可选，也可在导出/保存后自动触发） -->
+            <button id="submitBtn" style="background:#5cb85c;color:white;border:none;padding:10px 20px;border-radius:5px;cursor:pointer;margin-left:10px;">提交并返回首页</button>
+        </div>
+        
+        <footer>
+            <p>感谢您的回答</p>
+        </footer>
+    </div>
+
+    <script>
+        // 问题数据
+        const questions = [
+            "与别人互动时表现得很自信。",
+            "被别人利用不能意识。",
+            "能察觉到别人的想法和感觉。",
+            "非常有自信。",
+            "与同伴交谈时显得难以沟通(例如在交谈时不懂得轮流说话)。",
+            "不能很好地与他人进行合作，配合。",
+            "能意识到事情的不公平。",
+            "即使自己很努力，但是也很难与别人做朋友。",
+            "在谈话中想理解别人的意思时受挫。",
+            "除非叫他去，否则不主动参加集体活动。",
+            "较之其他儿童，他(她)很难接受常规的改变。",
+            "不介意与别人不同步或与别人不同调。",
+            "当别人伤心时能主动安慰别人。",
+            "不主动与同伴或成人开始社会交往。",
+            "他(她)一旦开始想一件事就会一直坚持想下去。",
+            "逃避想亲近他(她)的人。",
+            "不能理解事件的互相关系(例如因果关系)。",
+            "会察觉自己正在大声谈话或制造了噪音。",
+            "能意识到自己太靠近别人或侵犯了别人的空间。",
+            "会走到两个正在谈话的人中间。",
+            "感情淡漠，不表达自己的感受。",
+            "固执，要改变他(她)的想法很难。"
+        ];
+
+        // 选项数据
+        const options = [
+            { value: "1", text: "1-没有", score: 1 },
+            { value: "2", text: "2-有时", score: 2 },
+            { value: "3", text: "3-经常", score: 3 },
+            { value: "4", text: "4-总是", score: 4 }
+        ];
+
+        // 动态生成问题
+        const questionsContainer = document.getElementById('questionsContainer');
+        
+        questions.forEach((question, index) => {
+            const questionCard = document.createElement('div');
+            questionCard.className = 'question-card';
+            questionCard.id = `question${index+1}`;
+            
+            const questionText = document.createElement('div');
+            questionText.className = 'question-text';
+            questionText.textContent = `${index + 1}. ${question}`;
+            
+            const scoreDisplay = document.createElement('div');
+            scoreDisplay.className = 'score-display';
+            scoreDisplay.id = `score${index+1}`;
+            scoreDisplay.textContent = '未评分';
+            
+            const optionsGroup = document.createElement('div');
+            optionsGroup.className = 'options-group';
+            
+            options.forEach(option => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.id = `q${index+1}_${option.value}`;
+                input.name = `question${index+1}`;
+                input.value = option.value;
+                input.dataset.score = option.score;
+                
+                const label = document.createElement('label');
+                label.htmlFor = `q${index+1}_${option.value}`;
+                label.textContent = option.text;
+                
+                // 添加事件监听器来更新分数
+                input.addEventListener('change', updateScores);
+                
+                optionDiv.appendChild(input);
+                optionDiv.appendChild(label);
+                optionsGroup.appendChild(optionDiv);
+            });
+            
+            questionCard.appendChild(questionText);
+            questionCard.appendChild(scoreDisplay);
+            questionCard.appendChild(optionsGroup);
+            questionsContainer.appendChild(questionCard);
+        });
+
+        // 根据分数获取颜色
+        function getScoreColor(score) {
+            if (score === 1) return '#5cb85c'; // 绿色
+            if (score === 2) return '#f0ad4e'; // 橙色
+            if (score === 3) return '#ffc107'; // 黄色
+            if (score === 4) return '#d9534f'; // 红色
+            return '#999'; // 灰色
+        }
+
+        // 显示通知
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // 更新分数和总分
+        function updateScores() {
+            let totalScore = 0;
+            let completedQuestions = 0;
+            
+            questions.forEach((_, index) => {
+                const questionName = `question${index+1}`;
+                const selectedOption = document.querySelector(`input[name="${questionName}"]:checked`);
+                const scoreDisplay = document.getElementById(`score${index+1}`);
+                
+                if (selectedOption) {
+                    const score = parseInt(selectedOption.dataset.score);
+                    totalScore += score;
+                    completedQuestions++;
+                    scoreDisplay.textContent = `得分: ${score}`;
+                    scoreDisplay.style.backgroundColor = getScoreColor(score);
+                } else {
+                    scoreDisplay.textContent = '未评分';
+                    scoreDisplay.style.backgroundColor = '#999';
+                }
+            });
+            
+            // 更新总分
+            document.getElementById('totalScore').textContent = totalScore;
+            
+            // 更新完成度
+            const completionPercentage = Math.round((completedQuestions / questions.length) * 100);
+            document.getElementById('completionStatus').textContent = `完成度: ${completedQuestions}/${questions.length} 题 (${completionPercentage}%)`;
+            document.getElementById('progressFill').style.width = `${completionPercentage}%`;
+            
+            // 更新分数解释
+            updateScoreInterpretation(totalScore, completedQuestions);
+        }
+
+        // 更新分数解释
+        function updateScoreInterpretation(totalScore, completedQuestions) {
+            const interpretationElement = document.getElementById('scoreInterpretation');
+            
+            if (completedQuestions < questions.length) {
+                interpretationElement.innerHTML = `
+                    <p>请完成所有题目以查看分数解释</p>
+                `;
+                return;
+            }
+            
+            let interpretation = '';
+            let level = '';
+            
+            if (totalScore <= 44) {
+                level = '较低';
+                interpretation = '孩子的社交互惠能力表现较好，社交互动较为自然流畅。';
+            } else if (totalScore <= 66) {
+                level = '中等';
+                interpretation = '孩子的社交互惠能力处于中等水平，在某些社交情境中可能需要额外支持。';
+            } else {
+                level = '较高';
+                interpretation = '孩子的社交互惠能力可能需要特别关注，建议寻求专业评估和支持。';
+            }
+            
+            interpretationElement.innerHTML = `
+                <p><strong>总分: ${totalScore}/88</strong></p>
+                <p><strong>评估等级: ${level}</strong></p>
+                <p>${interpretation}</p>
+                <p><small>注：此分析仅供参考，具体评估需结合专业人员的观察和判断。</small></p>
+            `;
+        }
+
+        // 获取评估等级
+        function getScoreLevel(score) {
+            if (score <= 44) return '较低';
+            if (score <= 66) return '中等';
+            return '较高';
+        }
+
+        // 保存评估记录
+        function saveAssessmentRecord(record) {
+            // 获取现有记录
+            let records = JSON.parse(localStorage.getItem('srrsAssessmentRecords') || '[]');
+            
+            // 添加新记录
+            records.push(record);
+            
+            // 保存到本地存储
+            localStorage.setItem('srrsAssessmentRecords', JSON.stringify(records));
+            
+            // 更新记录展示
+            displayAssessmentRecords();
+            
+            // 计算并显示对比结果
+            calculateComparisonResult();
+        }
+
+        // 显示评估记录
+        function displayAssessmentRecords() {
+            const records = JSON.parse(localStorage.getItem('srrsAssessmentRecords') || '[]');
+            const tableBody = document.getElementById('recordsTableBody');
+            
+            // 清空表格
+            tableBody.innerHTML = '';
+            
+            // 没有记录时显示提示
+            if (records.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td colspan="6">暂无评估记录</td>`;
+                tableBody.appendChild(row);
+                return;
+            }
+            
+            // 显示所有记录
+            records.forEach((record, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${record.date}</td>
+                    <td>${record.childName}</td>
+                    <td>${record.ageGroup}</td>
+                    <td>${record.totalScore}</td>
+                    <td>${record.level}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 计算对比结果（第二次 - 第一次）
+        function calculateComparisonResult() {
+            const records = JSON.parse(localStorage.getItem('srrsAssessmentRecords') || '[]');
+            const comparisonResult = document.getElementById('comparisonResult');
+            
+            // 至少需要两次记录才显示对比
+            if (records.length < 2) {
+                comparisonResult.style.display = 'none';
+                return;
+            }
+            
+            // 获取前两次记录（按时间排序，最新的在最后）
+            const firstRecord = records[0];
+            const secondRecord = records[1];
+            
+            // 计算差值（第二次 - 第一次）
+            const difference = secondRecord.totalScore - firstRecord.totalScore;
+            
+            let resultText = '';
+            let resultClass = '';
+            
+            if (difference > 0) {
+                // 分数增加 → 社交能力下降（分数越高表示社交能力越弱）
+                resultText = `第二次评估(${secondRecord.totalScore}分) - 第一次评估(${firstRecord.totalScore}分) = ${difference}分 → 社交能力提升`;
+                resultClass = 'decline';
+            } else if (difference < 0) {
+                // 分数减少 → 社交能力提升
+                resultText = `第二次评估(${secondRecord.totalScore}分) - 第一次评估(${firstRecord.totalScore}分) = ${difference}分 → 社交能力下降`;
+                resultClass = 'improve';
+            } else {
+                // 分数不变
+                resultText = `第二次评估(${secondRecord.totalScore}分) - 第一次评估(${firstRecord.totalScore}分) = 0分 → 社交能力保持稳定`;
+                resultClass = 'stable';
+            }
+            
+            // 显示对比结果
+            comparisonResult.textContent = resultText;
+            comparisonResult.className = `comparison-result ${resultClass}`;
+            comparisonResult.style.display = 'block';
+        }
+
+        // 清空评估记录
+        function clearAssessmentRecords() {
+            if (confirm('确定要清空所有评估记录吗？此操作不可恢复！')) {
+                localStorage.removeItem('srrsAssessmentRecords');
+                displayAssessmentRecords();
+                document.getElementById('comparisonResult').style.display = 'none';
+                showNotification('所有评估记录已清空！', 'success');
+            }
+        }
+
+        // 检查表单是否完整填写
+        function isFormComplete() {
+            // 检查基本信息
+            if (!document.getElementById('childName').value) return false;
+            if (!document.querySelector('input[name="gender"]:checked')) return false;
+            if (!document.querySelector('input[name="ageGroup"]:checked')) return false;
+            if (!document.querySelector('input[name="relationship"]:checked')) return false;
+            
+            // 检查所有问题是否回答
+            for (let i = 0; i < questions.length; i++) {
+                const questionName = `question${i+1}`;
+                if (!document.querySelector(`input[name="${questionName}"]:checked`)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // 跳转到首页函数
+        function redirectToHomepage() {
+            const redirectNotice = document.getElementById('redirectNotice');
+            const countdown = document.getElementById('countdown');
+            let seconds = 3;
+            
+            // 显示跳转提示
+            redirectNotice.style.display = 'block';
+            
+            // 倒计时
+            const timer = setInterval(() => {
+                seconds--;
+                countdown.textContent = seconds;
+                
+                if (seconds <= 0) {
+                    clearInterval(timer);
+                    // 跳转到首页
+                    window.location.href = "index.html";
+                }
+            }, 1000);
+        }
+
+        // 保存表单数据到本地存储
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            // 检查表单是否完整
+            if (!isFormComplete()) {
+                showNotification('请完成所有必填项后再保存！', 'error');
+                return;
+            }
+            
+            // 收集表单数据
+            const childName = document.getElementById('childName').value;
+            const gender = document.querySelector('input[name="gender"]:checked')?.value;
+            const ageGroup = document.querySelector('input[name="ageGroup"]:checked')?.value;
+            const relationship = document.querySelector('input[name="relationship"]:checked')?.value;
+            const totalScore = parseInt(document.getElementById('totalScore').textContent);
+            const level = getScoreLevel(totalScore);
+            const currentDate = new Date().toLocaleString();
+            
+            const formData = {
+                childName: childName,
+                gender: gender,
+                ageGroup: ageGroup,
+                relationship: relationship,
+                answers: {},
+                totalScore: totalScore
+            };
+            
+            // 收集所有问题的答案
+            questions.forEach((_, index) => {
+                const questionName = `question${index+1}`;
+                const selectedOption = document.querySelector(`input[name="${questionName}"]:checked`);
+                formData.answers[questionName] = selectedOption ? {
+                    value: selectedOption.value,
+                    score: parseInt(selectedOption.dataset.score)
+                } : null;
+            });
+            
+            // 保存当前表单数据
+            localStorage.setItem('srrsFormData', JSON.stringify(formData));
+            
+            // 保存评估记录
+            const assessmentRecord = {
+                date: currentDate,
+                childName: childName,
+                gender: gender,
+                ageGroup: ageGroup,
+                totalScore: totalScore,
+                level: level
+            };
+            saveAssessmentRecord(assessmentRecord);
+            
+            showNotification('表单数据和评估记录已保存！', 'success');
+        });
+
+        // 重置表单
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            if (confirm('确定要重置表单吗？所有数据将被清除。')) {
+                document.querySelectorAll('input[type="text"]').forEach(input => {
+                    input.value = '';
+                });
+                
+                document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                    radio.checked = false;
+                });
+                
+                localStorage.removeItem('srrsFormData');
+                updateScores();
+                showNotification('表单已重置！', 'success');
+            }
+        });
+
+        // 打印表单
+        document.getElementById('printBtn').addEventListener('click', function() {
+            window.print();
+        });
+
+        // 导出为Excel
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            // 检查是否所有问题都已回答
+            if (!isFormComplete()) {
+                showNotification('请完成所有题目后再导出！', 'error');
+                return;
+            }
+            
+            // 获取基本信息
+            const childName = document.getElementById('childName').value || '未填写';
+            const gender = document.querySelector('input[name="gender"]:checked')?.value || '未填写';
+            const ageGroup = document.querySelector('input[name="ageGroup"]:checked')?.value || '未填写';
+            const relationship = document.querySelector('input[name="relationship"]:checked')?.value || '未填写';
+            const totalScore = document.getElementById('totalScore').textContent;
+            
+            // 创建工作簿
+            const wb = XLSX.utils.book_new();
+            
+            // 创建评估结果工作表
+            const resultData = [
+                ['社交互惠反应量表(SRRS)评估结果'],
+                ['评估日期', new Date().toLocaleDateString()],
+                [''],
+                ['基本信息'],
+                ['小朋友姓名', childName],
+                ['性别', gender],
+                ['年龄段', ageGroup],
+                ['填表人关系', relationship],
+                [''],
+                ['评估结果'],
+                ['总分', totalScore],
+                ['评估等级', getScoreLevel(parseInt(totalScore))],
+                [''],
+                ['各题目得分详情']
+            ];
+            
+            // 添加题目详情
+            questions.forEach((question, index) => {
+                const questionName = `question${index+1}`;
+                const selectedOption = document.querySelector(`input[name="${questionName}"]:checked`);
+                const score = parseInt(selectedOption.dataset.score);
+                resultData.push([`${index + 1}. ${question}`, score]);
+            });
+            
+            // 添加历史记录对比（如果有）
+            const records = JSON.parse(localStorage.getItem('srrsAssessmentRecords') || '[]');
+            if (records.length >= 2) {
+                resultData.push(['']);
+                resultData.push(['历史记录对比']);
+                resultData.push(['第一次评估', records[0].date, records[0].totalScore + '分']);
+                resultData.push(['第二次评估', records[1].date, records[1].totalScore + '分']);
+                
+                const difference = records[1].totalScore - records[0].totalScore;
+                let trend = '';
+                if (difference > 0) trend = '社交能力下降';
+                else if (difference < 0) trend = '社交能力提升';
+                else trend = '社交能力保持稳定';
+                
+                resultData.push(['差值 (第二次-第一次)', difference + '分', trend]);
+            }
+            
+            // 添加总结
+            resultData.push(['']);
+            resultData.push(['总结']);
+            resultData.push(['总分', totalScore]);
+            
+            const ws = XLSX.utils.aoa_to_sheet(resultData);
+            XLSX.utils.book_append_sheet(wb, ws, "评估结果");
+            
+            // 创建原始数据工作表
+            const rawData = [
+                ['题目编号', '题目内容', '选项', '得分']
+            ];
+            
+            questions.forEach((question, index) => {
+                const questionName = `question${index+1}`;
+                const selectedOption = document.querySelector(`input[name="${questionName}"]:checked`);
+                rawData.push([index+1, question, selectedOption.value, parseInt(selectedOption.dataset.score)]);
+            });
+            
+            rawData.push(['', '', '总分', totalScore]);
+            
+            const ws2 = XLSX.utils.aoa_to_sheet(rawData);
+            XLSX.utils.book_append_sheet(wb, ws2, "原始数据");
+            
+            // 导出Excel文件
+            const fileName = `SRRS评估_${childName}_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            
+            showNotification('Excel文件导出成功！即将返回首页...', 'success');
+            
+            // 导出成功后自动跳转到首页
+            setTimeout(redirectToHomepage, 1000);
+        });
+
+        // 新增提交按钮事件 - 直接提交并返回首页
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            if (!isFormComplete()) {
+                showNotification('请完成所有必填项后再提交！', 'error');
+                return;
+            }
+            
+            // 先保存数据
+            const childName = document.getElementById('childName').value;
+            const gender = document.querySelector('input[name="gender"]:checked')?.value;
+            const ageGroup = document.querySelector('input[name="ageGroup"]:checked')?.value;
+            const relationship = document.querySelector('input[name="relationship"]:checked')?.value;
+            const totalScore = parseInt(document.getElementById('totalScore').textContent);
+            const currentDate = new Date().toLocaleString();
+            
+            const formData = {
+                childName: childName,
+                gender: gender,
+                ageGroup: ageGroup,
+                relationship: relationship,
+                answers: {},
+                totalScore: totalScore
+            };
+            
+            questions.forEach((_, index) => {
+                const questionName = `question${index+1}`;
+                const selectedOption = document.querySelector(`input[name="question${index+1}"]:checked`);
+                formData.answers[questionName] = selectedOption ? {
+                    value: selectedOption.value,
+                    score: parseInt(selectedOption.dataset.score)
+                } : null;
+            });
+            
+            localStorage.setItem('srrsFormData', JSON.stringify(formData));
+            
+            // 保存评估记录
+            const assessmentRecord = {
+                date: currentDate,
+                childName: childName,
+                gender: gender,
+                ageGroup: ageGroup,
+                totalScore: totalScore,
+                level: getScoreLevel(totalScore)
+            };
+            saveAssessmentRecord(assessmentRecord);
+            
+            showNotification('表单提交成功！即将返回首页...', 'success');
+            // 跳转到首页
+            redirectToHomepage();
+        });
+
+        // 清空记录按钮事件
+        document.getElementById('clearRecordsBtn').addEventListener('click', clearAssessmentRecords);
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载保存的表单数据
+            const savedData = localStorage.getItem('srrsFormData');
+            if (savedData) {
+                const formData = JSON.parse(savedData);
+                
+                // 填充基本信息
+                document.getElementById('childName').value = formData.childName || '';
+                
+                if (formData.gender) {
+                    document.querySelector(`input[name="gender"][value="${formData.gender}"]`).checked = true;
+                }
+                
+                if (formData.ageGroup) {
+                    document.querySelector(`input[name="ageGroup"][value="${formData.ageGroup}"]`).checked = true;
+                }
+                
+                if (formData.relationship) {
+                    document.querySelector(`input[name="relationship"][value="${formData.relationship}"]`).checked = true;
+                }
+                
+                // 填充问题答案
+                if (formData.answers) {
+                    Object.keys(formData.answers).forEach(questionName => {
+                        const answer = formData.answers[questionName];
+                        if (answer) {
+                            const input = document.querySelector(`input[name="${questionName}"][value="${answer.value}"]`);
+                            if (input) {
+                                input.checked = true;
+                            }
+                        }
+                    });
+                }
+                
+                // 更新分数显示
+                updateScores();
+                
+                showNotification('已加载保存的表单数据！', 'success');
+            }
+            
+            // 显示评估记录
+            displayAssessmentRecords();
+            
+            // 计算对比结果
+            calculateComparisonResult();
+        });
+    </script>
+</body>
+</html>

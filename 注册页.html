@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏注册与登录</title>
+    <link rel="stylesheet" type="text/css" href="css/注册页.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 修复返回按钮的HTML结构错误 -->
+        <button id="backToCenter" class="back-btn">
+            <i class="fas fa-arrow-left"></i> 
+            <a href="index.html" style="color: inherit; text-decoration: none;">首页</a>
+        </button>
+        
+        <div class="logo">
+            <h2><span>Game</span>World</h2>
+        </div>
+        
+        <div class="game-icons">
+            <i class="fas fa-dog"></i>
+            <i class="fas fa-coins"></i>
+
+        </div>
+        
+        <h1>欢迎来到游戏世界</h1>
+        <p class="subtitle">加入我们，开启冒险之旅</p>
+        
+        <!-- 注册表单 -->
+        <div id="registerForm" class="form-container active">
+            <form id="registerFormContent">
+                <div class="form-group">
+                    <label for="username">游戏角色名</label>
+                    <input type="text" id="username" placeholder="请输入角色名">
+                    <div class="error" id="usernameError">角色名至少3个字符</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">电子邮箱</label>
+                    <input type="email" id="email" placeholder="请输入邮箱地址">
+                    <div class="error" id="emailError">请输入有效的邮箱地址</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" placeholder="至少6位密码">
+                    <div class="error" id="passwordError">密码至少6位</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">确认密码</label>
+                    <input type="password" id="confirmPassword" placeholder="再次输入密码">
+                    <div class="error" id="confirmPasswordError">两次密码不一致</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="server">选择服务器</label>
+                    <select id="server">
+                        <option value="">请选择服务器</option>
+                        <option value="asia">浙江</option>
+                        <option value="asia2">上海</option>
+                        <option value="europe">北京</option>
+                        <option value="america">深圳</option>
+                    </select>
+                    <div class="error" id="serverError">请选择服务器</div>
+                </div>
+                
+                <button type="submit" class="submit-btn">创建账号</button>
+                
+                <div class="success" id="registerSuccess">
+                    <i class="fas fa-check-circle"></i> 注册成功！正在跳转登录...
+                </div>
+            </form>
+            
+            <button id="showLogin" class="toggle-btn">已有账号？立即登录</button>
+        </div>
+        
+        <!-- 登录表单 -->
+        <div id="loginForm" class="form-container">
+            <form id="loginFormContent">
+                <div class="form-group">
+                    <label for="loginEmail">邮箱或用户名</label>
+                    <input type="text" id="loginEmail" placeholder="请输入邮箱或用户名">
+                    <div class="error" id="loginEmailError">请输入邮箱或用户名</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPassword">密码</label>
+                    <input type="password" id="loginPassword" placeholder="请输入密码">
+                    <div class="error" id="loginPasswordError">密码不能为空</div>
+                </div>
+                
+                <div class="form-group" style="text-align: right;">
+                    <a href="#" style="color: #ff8cc4; text-decoration: none; font-size: 14px;">忘记密码？</a>
+                </div>
+                
+                <button type="submit" class="submit-btn">登录游戏</button>
+                
+                <div class="success" id="loginSuccess">
+                    <i class="fas fa-check-circle"></i> 登录成功！正在进入个人中心...
+                </div>
+            </form>
+            
+            <button id="showRegister" class="toggle-btn">没有账号？立即注册</button>
+        </div>
+    </div>
+    
+    <script>
+        // 获取DOM元素
+        const registerForm = document.getElementById('registerForm');
+        const loginForm = document.getElementById('loginForm');
+        const showLoginBtn = document.getElementById('showLogin');
+        const showRegisterBtn = document.getElementById('showRegister');
+        const backBtn = document.getElementById('backToCenter');
+        
+        // 返回个人中心按钮点击事件 - 修复跳转逻辑
+        backBtn.addEventListener('click', function(e) {
+            // 阻止按钮默认行为，让a标签的跳转生效
+            e.preventDefault();
+            // 直接跳转到个人中心页面
+            window.location.href = "index.html";
+        });
+        
+        // 切换注册/登录表单
+        showLoginBtn.addEventListener('click', function() {
+            registerForm.classList.remove('active');
+            loginForm.classList.add('active');
+            clearAllErrors();
+            hideSuccessMessages();
+        });
+        
+        showRegisterBtn.addEventListener('click', function() {
+            loginForm.classList.remove('active');
+            registerForm.classList.add('active');
+            clearAllErrors();
+            hideSuccessMessages();
+        });
+        
+        // 注册表单提交
+        document.getElementById('registerFormContent').addEventListener('submit', function(event) {
+            event.preventDefault();
+            clearErrors('register');
+            
+            // 获取表单值
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const server = document.getElementById('server').value;
+            
+            let isValid = true;
+            
+            // 验证用户名
+            if (username === '') {
+                showError('usernameError', '用户名不能为空', 'register');
+                isValid = false;
+            } else if (username.length < 3) {
+                showError('usernameError', '用户名至少3个字符', 'register');
+                isValid = false;
+            }
+            
+            // 验证邮箱
+            if (email === '') {
+                showError('emailError', '邮箱不能为空', 'register');
+                isValid = false;
+            } else if (!isValidEmail(email)) {
+                showError('emailError', '请输入有效的邮箱地址', 'register');
+                isValid = false;
+            }
+            
+            // 验证密码
+            if (password === '') {
+                showError('passwordError', '密码不能为空', 'register');
+                isValid = false;
+            } else if (password.length < 6) {
+                showError('passwordError', '密码至少6位', 'register');
+                isValid = false;
+            }
+            
+            // 验证确认密码
+            if (confirmPassword === '') {
+                showError('confirmPasswordError', '请确认密码', 'register');
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                showError('confirmPasswordError', '两次输入的密码不一致', 'register');
+                isValid = false;
+            }
+            
+            // 验证服务器
+            if (server === '') {
+                showError('serverError', '请选择服务器', 'register');
+                isValid = false;
+            }
+            
+            // 如果验证通过
+            if (isValid) {
+                document.getElementById('registerSuccess').style.display = 'block';
+                
+                // 模拟注册成功
+                console.log('注册成功，用户信息:', {
+                    username: username,
+                    email: email,
+                    server: server
+                });
+                
+                // 3秒后跳转到登录页面
+                setTimeout(function() {
+                    document.getElementById('registerSuccess').style.display = 'none';
+                    registerForm.classList.remove('active');
+                    loginForm.classList.add('active');
+                    document.getElementById('loginEmail').value = email;
+                }, 2000);
+            }
+        });
+        
+        // 登录表单提交
+        document.getElementById('loginFormContent').addEventListener('submit', function(event) {
+            event.preventDefault();
+            clearErrors('login');
+            
+            // 获取表单值
+            const loginEmail = document.getElementById('loginEmail').value.trim();
+            const loginPassword = document.getElementById('loginPassword').value;
+            
+            let isValid = true;
+            
+            // 验证登录邮箱/用户名
+            if (loginEmail === '') {
+                showError('loginEmailError', '请输入邮箱或用户名', 'login');
+                isValid = false;
+            }
+            
+            // 验证登录密码
+            if (loginPassword === '') {
+                showError('loginPasswordError', '密码不能为空', 'login');
+                isValid = false;
+            }
+            
+            // 如果验证通过
+            if (isValid) {
+                document.getElementById('loginSuccess').style.display = 'block';
+                
+                // 模拟登录成功
+                console.log('登录成功，用户:', loginEmail);
+                
+                // 3秒后跳转到个人中心页面 【核心修改】
+                setTimeout(function() {
+                    window.location.href = "个人中心.html";
+                }, 2000);
+            }
+        });
+        
+        // 辅助函数
+        function showError(elementId, message, formType) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+        
+        function clearErrors(formType) {
+            const errors = document.querySelectorAll('#' + formType + 'Form .error');
+            errors.forEach(error => {
+                error.style.display = 'none';
+            });
+        }
+        
+        function clearAllErrors() {
+            const errors = document.querySelectorAll('.error');
+            errors.forEach(error => {
+                error.style.display = 'none';
+            });
+        }
+        
+        function hideSuccessMessages() {
+            document.getElementById('registerSuccess').style.display = 'none';
+            document.getElementById('loginSuccess').style.display = 'none';
+        }
+        
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+        
+        // 实时验证
+        // 注册表单实时验证
+        document.getElementById('username').addEventListener('blur', function() {
+            const username = this.value.trim();
+            if (username !== '' && username.length < 3) {
+                showError('usernameError', '用户名至少3个字符', 'register');
+            } else {
+                document.getElementById('usernameError').style.display = 'none';
+            }
+        });
+        
+        document.getElementById('email').addEventListener('blur', function() {
+            const email = this.value.trim();
+            if (email !== '' && !isValidEmail(email)) {
+                showError('emailError', '请输入有效的邮箱地址', 'register');
+            } else {
+                document.getElementById('emailError').style.display = 'none';
+            }
+        });
+        
+        document.getElementById('password').addEventListener('blur', function() {
+            const password = this.value;
+            if (password !== '' && password.length < 6) {
+                showError('passwordError', '密码至少6位', 'register');
+            } else {
+                document.getElementById('passwordError').style.display = 'none';
+            }
+        });
+        
+        document.getElementById('confirmPassword').addEventListener('blur', function() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = this.value;
+            if (confirmPassword !== '' && password !== confirmPassword) {
+                showError('confirmPasswordError', '两次密码不一致', 'register');
+            } else {
+                document.getElementById('confirmPasswordError').style.display = 'none';
+            }
+        });
+        
+        // 登录表单实时验证
+        document.getElementById('loginEmail').addEventListener('blur', function() {
+            const loginEmail = this.value.trim();
+            if (loginEmail === '') {
+                showError('loginEmailError', '请输入邮箱或用户名', 'login');
+            } else {
+                document.getElementById('loginEmailError').style.display = 'none';
+            }
+        });
+        
+        document.getElementById('loginPassword').addEventListener('blur', function() {
+            const loginPassword = this.value;
+            if (loginPassword === '') {
+                showError('loginPasswordError', '密码不能为空', 'login');
+            } else {
+                document.getElementById('loginPasswordError').style.display = 'none';
+            }
+        });
+    </script>
+</body>

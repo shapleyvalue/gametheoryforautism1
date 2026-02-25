@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>可爱借贷游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="css/借贷游戏.css">
+
+</head>
+<body>
+    <div class="floating-elements">
+        <!-- 浮动元素将通过JS动态生成 -->
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1><a href="index.html">💵</a>可爱借贷游戏</h1>
+            <p class="subtitle">和萌萌的小动物们一起体验银行与借款人之间的信任博弈！</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="card">
+                <h2><i class="fas fa-book"></i> 游戏规则</h2>
+                <p>您将扮演银行角色，决定是否向借款人提供贷款。借款人获得贷款后，会决定是否还款。</p>
+                
+                <table class="payoff-table">
+                    <tr>
+                        <th rowspan="2">银行决策</th>
+                        <th colspan="2">借款人决策</th>
+                    </tr>
+                    <tr>
+                        <th>还款 <i class="fas fa-heart"></i></th>
+                        <th>违约 <i class="fas fa-sad-tear"></i></th>
+                    </tr>
+                    <tr>
+                        <td>不贷款</td>
+                        <td>银行: 0, 借款人: 0</td>
+                        <td>银行: 0, 借款人: 0</td>
+                    </tr>
+                    <tr>
+                        <td>贷款120万</td>
+                        <td>银行: +25万, 借款人: +35万</td>
+                        <td>银行: -20万, 借款人: +20万</td>
+                    </tr>
+                    <tr>
+                        <td>贷款150万</td>
+                        <td>银行: +50万, 借款人: +45万</td>
+                        <td>银行: -50万, 借款人: +50万</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-gamepad"></i> 游戏进行中</h2>
+                <div class="players-container">
+                    <div class="player-card">
+                        <h3><i class="fas fa-university"></i> 银行（您）</h3>
+                        <div class="funds-display">
+                            <i class="fas fa-coins"></i> <span id="bank-funds">1000</span>万
+                        </div>
+                        <p>当前选择:</p>
+                        <div class="decision-display" id="bank-decision"></div>
+                        
+                        <div class="loan-options">
+                            <div class="loan-option" data-amount="0">
+                                <div class="loan-amount"><i class="fas fa-ban"></i> 不贷款</div>
+                            </div>
+                            <div class="loan-option" data-amount="120">
+                                <div class="loan-amount"><i class="fas fa-hand-holding-usd"></i> 贷款120万</div>
+                            </div>
+                            <div class="loan-option" data-amount="150">
+                                <div class="loan-amount"><i class="fas fa-money-bill-wave"></i> 贷款150万</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="player-card">
+                        <h3><i class="fas fa-cat"></i> 借款人（电脑）</h3>
+                        <div class="funds-display">
+                            <i class="fas fa-coins"></i> <span id="borrower-funds">200</span>万
+                        </div>
+                        <p>当前选择:</p>
+                        <div class="decision-display" id="borrower-decision"></div>
+                        
+                        <div class="choice-buttons">
+                            <button class="choice-btn repay" disabled><i class="fas fa-heart"></i> 还款</button>
+                            <button class="choice-btn default" disabled><i class="fas fa-sad-tear"></i> 违约</button>
+                        </div>
+                        
+                        <p style="margin-top: 15px; font-size: 0.9rem; color: #ff6b9d;">
+                            <i class="fas fa-cog"></i> 策略: 
+                            <select class="strategy-select" id="borrower-strategy">
+                                <option value="honest">诚实型 <i class="fas fa-heart"></i> (80%还款)</option>
+                                <option value="risky">风险型 <i class="fas fa-dice"></i> (50%还款)</option>
+                                <option value="dishonest">不诚实型 <i class="fas fa-grin-tongue-wink"></i> (20%还款)</option>
+                            </select>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn" id="make-decision"><i class="fas fa-play-circle"></i> 做出决策</button>
+                    <button class="control-btn" id="next-round"><i class="fas fa-step-forward"></i> 下一轮</button>
+                    <button class="control-btn" id="reset-game"><i class="fas fa-redo"></i> 重置游戏</button>
+                </div>
+                
+                <div class="score-board">
+                    <div class="score-item">
+                        <div><i class="fas fa-flag-checkered"></i> 当前轮数</div>
+                        <div class="score-value" id="current-round">0</div>
+                    </div>
+                    <div class="score-item">
+                        <div><i class="fas fa-university"></i> 银行总分</div>
+                        <div class="score-value" id="total-bank-score">0</div>
+                    </div>
+                    <div class="score-item">
+                        <div><i class="fas fa-cat"></i> 借款人总分</div>
+                        <div class="score-value" id="total-borrower-score">0</div>
+                    </div>
+                    <div class="score-item">
+                        <div><i class="fas fa-handshake"></i> 成功交易</div>
+                        <div class="score-value" id="successful-loans">0</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-history"></i> 最近交易记录</h2>
+                <div class="results-container" id="results-list">
+                    <p style="text-align: center; color: #ff9ec9;"><i class="fas fa-inbox"></i> 暂无交易记录</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p><i class="fas fa-heart"></i> 可爱借贷游戏 &copy; 2023 | 基于博弈论经典模型实现</p>
+        </footer>
+    </div>
+
+    <script>
+        // 游戏状态
+        let gameState = {
+            currentRound: 0,
+            bankFunds: 1000,
+            borrowerFunds: 200,
+            bankScore: 0,
+            borrowerScore: 0,
+            bankChoice: null,
+            borrowerChoice: null,
+            results: [],
+            successfulLoans: 0,
+            borrowerStrategy: 'honest'
+        };
+        
+        // 创建浮动元素
+        function createFloatingElements() {
+            const floatingContainer = document.querySelector('.floating-elements');
+            const symbols = ['💰', '💵', '💎', '💖', '🐱', '🐶', '🏦', '📈', '💳', '💸'];
+            
+            for (let i = 0; i < 15; i++) {
+                const element = document.createElement('div');
+                element.className = 'floating-element';
+                element.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                element.style.left = Math.random() * 100 + 'vw';
+                element.style.animationDelay = Math.random() * 15 + 's';
+                element.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                floatingContainer.appendChild(element);
+            }
+        }
+        
+        // 初始化游戏
+        function initGame() {
+            updateDisplays();
+            createFloatingElements();
+        }
+        
+        // 贷款选项选择
+        document.querySelectorAll('.loan-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // 移除所有选项的选中状态
+                document.querySelectorAll('.loan-option').forEach(opt => opt.classList.remove('selected'));
+                
+                // 设置当前选项为选中状态
+                this.classList.add('selected');
+                
+                // 记录银行选择
+                const amount = parseInt(this.getAttribute('data-amount'));
+                gameState.bankChoice = amount;
+                
+                // 更新显示
+                const display = document.getElementById('bank-decision');
+                if (amount === 0) {
+                    display.textContent = '不贷款';
+                    display.className = 'decision-display';
+                } else {
+                    display.textContent = `贷款${amount}万`;
+                    display.className = 'decision-display repay-decision';
+                }
+            });
+        });
+        
+        // 借款人策略选择
+        document.getElementById('borrower-strategy').addEventListener('change', function() {
+            gameState.borrowerStrategy = this.value;
+        });
+        
+        // 借款人做出决策
+        function borrowerMakeDecision() {
+            let decision;
+            let repaymentProbability;
+            
+            // 根据策略确定还款概率
+            switch(gameState.borrowerStrategy) {
+                case 'honest':
+                    repaymentProbability = 0.8;
+                    break;
+                case 'risky':
+                    repaymentProbability = 0.5;
+                    break;
+                case 'dishonest':
+                    repaymentProbability = 0.2;
+                    break;
+                default:
+                    repaymentProbability = 0.5;
+            }
+            
+            // 根据概率决定是否还款
+            decision = Math.random() < repaymentProbability ? 'repay' : 'default';
+            gameState.borrowerChoice = decision;
+            
+            // 更新显示
+            const display = document.getElementById('borrower-decision');
+            display.textContent = decision === 'repay' ? '还款 💖' : '违约 😢';
+            display.className = `decision-display ${decision === 'repay' ? 'repay-decision' : 'default-decision'}`;
+            
+            return decision;
+        }
+        
+        // 计算收益
+        function calculatePayoffs(bankChoice, borrowerChoice) {
+            if (bankChoice === 0) {
+                return { bank: 0, borrower: 0, outcome: 'no_loan' };
+            } else if (bankChoice === 120) {
+                if (borrowerChoice === 'repay') {
+                    return { bank: 25, borrower: 35, outcome: 'successful_loan' };
+                } else {
+                    return { bank: -20, borrower: 20, outcome: 'default_loan' };
+                }
+            } else if (bankChoice === 150) {
+                if (borrowerChoice === 'repay') {
+                    return { bank: 50, borrower: 45, outcome: 'successful_loan' };
+                } else {
+                    return { bank: -50, borrower: 50, outcome: 'default_loan' };
+                }
+            }
+        }
+        
+        // 做出决策按钮
+        document.getElementById('make-decision').addEventListener('click', function() {
+            if (gameState.bankChoice === null) {
+                alert('请先选择贷款额度哦！💖');
+                return;
+            }
+            
+            // 如果选择不贷款，直接记录结果
+            if (gameState.bankChoice === 0) {
+                const payoffs = calculatePayoffs(0, null);
+                
+                // 更新资金
+                gameState.bankFunds += payoffs.bank;
+                gameState.borrowerFunds += payoffs.borrower;
+                
+                // 更新分数
+                gameState.bankScore += payoffs.bank;
+                gameState.borrowerScore += payoffs.borrower;
+                
+                // 记录结果
+                const result = {
+                    round: gameState.currentRound + 1,
+                    bankChoice: gameState.bankChoice,
+                    borrowerChoice: null,
+                    bankPayoff: payoffs.bank,
+                    borrowerPayoff: payoffs.borrower,
+                    outcome: payoffs.outcome
+                };
+                
+                gameState.results.push(result);
+            } else {
+                // 借款人做出决策
+                borrowerMakeDecision();
+                
+                // 计算收益
+                const payoffs = calculatePayoffs(gameState.bankChoice, gameState.borrowerChoice);
+                
+                // 更新资金
+                gameState.bankFunds += payoffs.bank;
+                gameState.borrowerFunds += payoffs.borrower;
+                
+                // 更新分数
+                gameState.bankScore += payoffs.bank;
+                gameState.borrowerScore += payoffs.borrower;
+                
+                // 记录成功交易
+                if (payoffs.outcome === 'successful_loan') {
+                    gameState.successfulLoans++;
+                }
+                
+                // 记录结果
+                const result = {
+                    round: gameState.currentRound + 1,
+                    bankChoice: gameState.bankChoice,
+                    borrowerChoice: gameState.borrowerChoice,
+                    bankPayoff: payoffs.bank,
+                    borrowerPayoff: payoffs.borrower,
+                    outcome: payoffs.outcome
+                };
+                
+                gameState.results.push(result);
+            }
+            
+            // 增加轮数
+            gameState.currentRound++;
+            
+            // 更新显示
+            updateDisplays();
+            updateResultsDisplay();
+            
+            // 重置选择
+            resetChoices();
+        });
+        
+        // 下一轮按钮
+        document.getElementById('next-round').addEventListener('click', function() {
+            resetChoices();
+        });
+        
+        // 重置游戏按钮
+        document.getElementById('reset-game').addEventListener('click', function() {
+            resetGame();
+        });
+        
+        // 重置选择
+        function resetChoices() {
+            // 清除选择
+            gameState.bankChoice = null;
+            gameState.borrowerChoice = null;
+            
+            // 清除选项选择状态
+            document.querySelectorAll('.loan-option').forEach(opt => opt.classList.remove('selected'));
+            
+            // 清除决策显示
+            document.getElementById('bank-decision').textContent = '';
+            document.getElementById('borrower-decision').textContent = '';
+        }
+        
+        // 重置游戏
+        function resetGame() {
+            gameState = {
+                currentRound: 0,
+                bankFunds: 1000,
+                borrowerFunds: 200,
+                bankScore: 0,
+                borrowerScore: 0,
+                bankChoice: null,
+                borrowerChoice: null,
+                results: [],
+                successfulLoans: 0,
+                borrowerStrategy: 'honest'
+            };
+            
+            initGame();
+            resetChoices();
+        }
+        
+        // 更新显示
+        function updateDisplays() {
+            document.getElementById('bank-funds').textContent = gameState.bankFunds;
+            document.getElementById('borrower-funds').textContent = gameState.borrowerFunds;
+            document.getElementById('current-round').textContent = gameState.currentRound;
+            document.getElementById('total-bank-score').textContent = gameState.bankScore;
+            document.getElementById('total-borrower-score').textContent = gameState.borrowerScore;
+            document.getElementById('successful-loans').textContent = gameState.successfulLoans;
+        }
+        
+        // 更新结果显示
+        function updateResultsDisplay() {
+            const resultsList = document.getElementById('results-list');
+            resultsList.innerHTML = '';
+            
+            // 只显示最近5轮结果
+            const recentResults = gameState.results.slice(-5);
+            
+            if (recentResults.length === 0) {
+                resultsList.innerHTML = '<p style="text-align: center; color: #ff9ec9;"><i class="fas fa-inbox"></i> 暂无交易记录</p>';
+                return;
+            }
+            
+            recentResults.forEach(result => {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'result-card';
+                
+                let outcomeText, outcomeClass;
+                switch(result.outcome) {
+                    case 'no_loan':
+                        outcomeText = '未贷款';
+                        outcomeClass = '';
+                        break;
+                    case 'successful_loan':
+                        outcomeText = '成功还款';
+                        outcomeClass = 'repay-decision';
+                        break;
+                    case 'default_loan':
+                        outcomeText = '借款人违约';
+                        outcomeClass = 'default-decision';
+                        break;
+                }
+                
+                resultDiv.innerHTML = `
+                    <div class="result-header">
+                        <div class="round-number">第${result.round}轮</div>
+                        <div class="${outcomeClass}">${outcomeText}</div>
+                    </div>
+                    <div>银行: ${result.bankChoice === 0 ? '不贷款' : '贷款' + result.bankChoice + '万'} (${result.bankPayoff >= 0 ? '+' : ''}${result.bankPayoff}万)</div>
+                    ${result.borrowerChoice ? `<div>借款人: ${result.borrowerChoice === 'repay' ? '还款' : '违约'} (${result.borrowerPayoff >= 0 ? '+' : ''}${result.borrowerPayoff}万)</div>` : ''}
+                `;
+                
+                resultsList.appendChild(resultDiv);
+            });
+        }
+        
+        // 页面加载时初始化
+        window.addEventListener('load', function() {
+            initGame();
+            
+            // 默认选择不贷款
+            document.querySelector('.loan-option[data-amount="0"]').click();
+        });
+    </script>
+</body>
+</html>

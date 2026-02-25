@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="css/个人中心.css">
+    <title>可爱游戏中心 - 个人主页</title>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="nav-left">
+            <a href="index.html">游戏首页</a>
+        </div>
+        <div class="nav-right">
+            <a href="注册页.html">登录</a>
+            
+        </div>
+    </div>
+    
+    <!-- 个人中心头部 -->
+    <div class="header">
+        <div class="avatar-container"></div>
+        <div class="user-info">
+            <div class="username">是泽泽呀</div>
+            <div class="stats">
+                <span>在线</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 标签菜单 -->
+    <div class="tab-menu">
+        <div class="tab-item active">个人中心</div>
+    </div>
+    
+    <!-- 内容区域 -->
+    <div class="content">
+        <!-- 游戏区域 -->
+        <div class="game-section">
+            <!-- 最近玩的游戏1 -->
+            <div class="section-title">柴犬游戏</div>
+            <div class="game-grid">
+                <a href="柴犬游戏.html" class="game-item">
+                    <img src="image\柴犬.PNG" alt="游戏截图">
+                </a>
+                <a href="柴犬游戏.html" class="game-item">
+                    <img src="image/柴犬.PNG" alt="游戏截图">
+                </a>
+            </div>
+            
+            <!-- 最近玩的游戏2 -->
+            <div class="section-title">借贷游戏</div>
+            <div class="game-grid">
+                <a href="借贷游戏.html" class="game-item">
+                    <img src="image/借贷.PNG" alt="游戏截图">
+                </a>
+                <a href="借贷游戏.html" class="game-item">
+                    <img src="image/借贷.PNG" alt="游戏截图">
+                </a>
+            </div>
+        </div>
+        
+        <!-- 订阅用户 -->
+        <div class="subscribers-section">
+            <div class="section-title">我的好友</div>
+            <div class="subscriber-grid">
+                <div class="subscriber-item">
+                    <div class="subscriber-avatar">🐰</div>
+                    <div class="subscriber-info">
+                        <div class="subscriber-name">伦伦小公主</div>
+                        <div class="subscriber-stats">在线</div>
+                    </div>
+                </div>
+                <div class="subscriber-item">
+                    <div class="subscriber-avatar">🐱</div>
+                    <div class="subscriber-info">
+                        <div class="subscriber-name">福睿</div>
+                        <div class="subscriber-stats">离线</div>
+                    </div>
+                </div>
+                <div class="subscriber-item">
+                    <div class="subscriber-avatar">🐶</div>
+                    <div class="subscriber-info">
+                        <div class="subscriber-name">星星大狗狗</div>
+                        <div class="subscriber-stats">离线</div>
+                    </div>
+                </div>
+                <div class="subscriber-item">
+                    <div class="subscriber-avatar">🦄</div>
+                    <div class="subscriber-info">
+                        <div class="subscriber-name">彬彬大王</div>
+                        <div class="subscriber-stats">在线</div>
+                    </div>
+                </div>
+                </div>
+                <div class="subscriber-item">
+                    <div class="subscriber-avatar">💵</div>
+                    <div class="subscriber-info">
+                        <div class="subscriber-name">得而吃小石头</div>
+                        <div class="subscriber-stats">在线</div>
+                    </div>
+                </div>
+            
+        </div>
+    </div>
+    
+    <!-- 底部 -->
+    <div class="footer">
+        Copyright©2024 可爱游戏中心 版权所有
+    </div>
+    
+    <!-- 返回顶部 -->
+    <div class="back-to-top">↑</div>
+    
+    <script>
+        // 返回顶部功能
+        window.addEventListener('scroll', function() {
+            const backToTop = document.querySelector('.back-to-top');
+            if (window.scrollY > 300) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+        
+        document.querySelector('.back-to-top').addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        
+        // 标签切换功能
+        document.querySelectorAll('.tab-item').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelector('.tab-item.active').classList.remove('active');
+                this.classList.add('active');
+            });
+        });
+        
+        // 游戏项点击效果
+        document.querySelectorAll('.game-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                // 阻止默认行为，因为我们已经使用<a>标签处理跳转
+                e.preventDefault();
+                // 可以在这里添加额外的逻辑，如跟踪点击等
+                window.location.href = this.getAttribute('href');
+            });
+        });
+    </script>
+</body>
+</html>
+

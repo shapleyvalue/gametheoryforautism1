@@ -1,0 +1,222 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Microsoft YaHei", Arial, sans-serif;
+}
+
+body {
+    background: #fcf0f7; /* 更柔和的浅粉色，降低饱和度 */
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 18px; /* 增大圆角，更柔和 */
+    box-shadow: 0 8px 25px rgba(252, 159, 202, 0.2); /* 浅粉色阴影，更轻盈 */
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+.container::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #ffc1e9, #ffb3e1, #ffc1e9); /* 更柔和的渐变 */
+}
+
+/* 返回按钮样式 */
+.back-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 8px 12px;
+    background: transparent;
+    color: #ff8cc4; /* 可爱系粉色 */
+    border: 1px solid #ff8cc4;
+    border-radius: 20px; /* 圆形按钮更可爱 */
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.back-btn:hover {
+    background: #ff8cc4;
+    color: white;
+    transform: translateY(-1px); /* 轻微上浮，更灵动 */
+}
+
+/* 修复a标签样式，使其继承按钮样式 */
+.back-btn a {
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+h1 {
+    text-align: center;
+    color: #555; /* 降低字体深度，更柔和 */
+    margin-bottom: 5px;
+    font-size: 26px;
+    font-weight: 600; /* 减轻字体粗细 */
+}
+
+.subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    color: #666;
+    font-weight: 500;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #f0e6e9; /* 浅粉色边框 */
+    border-radius: 12px; /* 输入框圆角增大 */
+    font-size: 16px;
+    transition: all 0.3s;
+    background-color: #fef9fc; /* 输入框浅粉色背景 */
+}
+
+input:focus, select:focus {
+    border-color: #ff8cc4; /* 聚焦色改为可爱粉色 */
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 140, 196, 0.15);
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #ffe6f2 0%, #ffc1e9 100%); /* 更柔和的粉系渐变 */
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 10px;
+    transition: all 0.2s;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 140, 196, 0.2);
+}
+
+.toggle-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: #ff8cc4; /* 可爱粉色文字 */
+    border: 2px solid #ff8cc4;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 15px;
+    transition: all 0.3s;
+}
+
+.toggle-btn:hover {
+    background: #ff8cc4;
+    color: white;
+}
+
+.error {
+    color: #e74c3c;
+    font-size: 14px;
+    margin-top: 5px;
+    display: none;
+}
+
+.success {
+    background-color: #f0f9f0;
+    color: #155724;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 20px;
+    text-align: center;
+    display: none;
+    border-left: 4px solid #28a745;
+}
+
+.form-container {
+    display: none;
+}
+
+.active {
+    display: block;
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.logo h2 {
+    color: #555;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.logo span {
+    color: #ff8cc4; /* 可爱粉色强调 */
+}
+
+/* 游戏主题装饰 - 颜色调整更柔和 */
+.game-icons {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.game-icons i {
+    font-size: 24px;
+    margin: 0 10px;
+    color: #ff8cc4; /* 统一为可爱粉色 */
+}
+
+/* 响应式设计 */
+@media (max-width: 480px) {
+    .container {
+        padding: 20px;
+        border-radius: 15px;
+    }
+    
+    h1 {
+        font-size: 22px;
+    }
+    
+    .back-btn {
+        top: 15px;
+        left: 15px;
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+}

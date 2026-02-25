@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="css/柴犬游戏.css">
+    <title>柴犬游戏 - 谁是真正的主人？</title>   
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html"><div class="dog-icon">🐕</div></a>
+            <h1>柴犬游戏：谁是真正的主人？</h1>
+            <p class="subtitle">基于包公断案智慧的心理博弈游戏</p>
+        </header>
+
+        <!-- 新增：模式选择区域 -->
+        <div class="mode-selection">
+            <h2>选择游戏模式</h2>
+            <button class="mode-btn" id="humanVsHuman">双人对战</button>
+            <button class="mode-btn" id="humanVsAI">人机对战</button>
+        </div>
+
+        <div class="game-area">
+            <div class="story-section">
+                <h2>游戏背景</h2>
+                <p>张姐A养了三年的柴犬不见了，罗姐B捡到了这只柴犬。张姐A坚持罗姐B捡到的柴犬是她家的，而罗姐B也声称这只柴犬是她最近买来养的狗。</p>
+                <p>两人闹到警局，警察模仿包公的测试方法：画了一个圈子，让柴犬站在里面，然后命张姐A和罗姐B一人扯住柴犬各一条后腿，拼命往自己一方拉，并且说："谁拉过柴犬，谁就是柴犬的主人！"</p>
+                <p>现在，您将扮演其中一方，通过策略选择来证明自己是柴犬的真正主人！</p>
+
+                <div class="instructions">
+                    <h3>游戏说明</h3>
+                    <p>1. 游戏有两个玩家：张姐A和罗姐B</p>
+                    <p>2. 每轮游戏，两位玩家需要同时选择"拉"或"不拉"</p>
+                    <p>3. 根据双方的选择组合，计算得分</p>
+                    <p>4. 游戏进行多轮，累计积分可兑换奖励</p>
+                </div>
+            </div>
+
+            <div class="rules-section">
+                <h2>游戏规则与报酬矩阵</h2>
+                <p>双方玩家的策略组合及报酬如下：</p>
+
+                <table>
+                    <tr>
+                        <td rowspan="2" colspan="2"></td>
+                        <td colspan="2">罗姐B</td>
+                    </tr>
+                    <tr>
+                        <td>不拉(让)</td>
+                        <td>拉(不让)</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2">张姐A</td>
+                        <td>不拉(让)</td>
+                        <td>0, -1</td>
+                        <td>-1, 1</td>
+                    </tr>
+                    <tr>
+                        <td>拉(不让)</td>
+                        <td>2, -2</td>
+                        <td>-2, 0</td>
+                    </tr>
+                </table>
+
+                <p>规则解释：</p>
+                <ul>
+                    <li>如果双方都选择"不拉(让)"：张姐A得0分，罗姐B得-1分</li>
+                    <li>如果张姐A选择"不拉"，罗姐B选择"拉"：张姐A得-1分，罗姐B得1分</li>
+                    <li>如果张姐A选择"拉"，罗姐B选择"不拉"：张姐A得2分，罗姐B得-2分</li>
+                    <li>如果双方都选择"拉"：张姐A得-2分，罗姐B得0分</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="game-controls">
+            <div class="player-area" id="playerAArea">
+                <div class="player-title">张姐A (玩家1)</div>
+                <p>选择您的策略：</p>
+                <div class="player-options" id="playerAOptions">
+                    <button class="option-btn" data-player="A" data-choice="not-pull">不拉(让)</button>
+                    <button class="option-btn" data-player="A" data-choice="pull">拉(不让)</button>
+                </div>
+                <div class="player-score">得分: <span id="scoreA">0</span></div>
+            </div>
+
+            <div class="game-center">
+                <div class="dog-circle">
+                    <div class="dog-emoji">🐕</div>
+                    <div class="pull-animation">
+                        <div class="left-pull">👈</div>
+                        <div class="right-pull">👉</div>
+                    </div>
+                </div>
+                <p>柴犬正在等待测试结果...</p>
+                <button class="action-btn" id="startRound">开始新一轮</button>
+                <button class="action-btn" id="resetGame">重置游戏</button>
+
+                <div class="game-result" id="gameResult">
+                    <div class="result-title" id="resultTitle">本轮结果</div>
+                    <p id="resultDescription">张姐A选择了【不拉】，罗姐B选择了【不拉】</p>
+                    <p>张姐A得分：<span id="roundScoreA">0</span></p>
+                    <p>罗姐B得分：<span id="roundScoreB">0</span></p>
+                </div>
+            </div>
+
+            <div class="player-area" id="playerBArea">
+                <div class="player-title">罗姐B (玩家2/AI)</div>
+                <p>选择您的策略：</p>
+                <div class="player-options" id="playerBOptions">
+                    <button class="option-btn" data-player="B" data-choice="not-pull">不拉(让)</button>
+                    <button class="option-btn" data-player="B" data-choice="pull">拉(不让)</button>
+                </div>
+                <div class="player-score">得分: <span id="scoreB">0</span></div>
+            </div>
+        </div>
+
+        <!-- 新增：游戏记录区域 -->
+        <div class="game-history">
+            <h2>游戏记录</h2>
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>游戏模式</th>
+                        <th>回合数</th>
+                        <th>张姐A选择</th>
+                        <th>罗姐B选择</th>
+                        <th>张姐A得分</th>
+                        <th>罗姐B得分</th>
+                        <th>游戏时间</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <!-- 记录会动态添加到这里 -->
+                </tbody>
+            </table>
+            <button class="clear-history" id="clearHistory">清空记录</button>
+        </div>
+
+        <div class="reward-section">
+            <div class="reward-title">奖励兑换</div>
+            <p>根据您的最终得分，可以兑换以下奖励：</p>
+            <div class="reward-list">
+                <div class="reward-item">
+                    <div class="reward-emoji">🏆</div>
+                    <p>10分以上</p>
+                    <p>高级巧克力礼盒</p>
+                </div>
+                <div class="reward-item">
+                    <div class="reward-emoji">🎁</div>
+                    <p>5-9分</p>
+                    <p>精美贴纸套装</p>
+                </div>
+                <div class="reward-item">
+                    <div class="reward-emoji">✨</div>
+                    <p>1-4分</p>
+                    <p>可爱小贴纸</p>
+                </div>
+            </div>
+            <p id="currentReward">您当前的奖励级别：暂无</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 游戏状态
+            let gameState = {
+                gameMode: null, // 'humanVsHuman' 或 'humanVsAI'
+                playerA: { choice: null, score: 0 },
+                playerB: { choice: null, score: 0 },
+                round: 0,
+                choicesMade: 0
+            };
+
+            // DOM元素
+            const optionButtons = document.querySelectorAll('.option-btn');
+            const startRoundButton = document.getElementById('startRound');
+            const resetGameButton = document.getElementById('resetGame');
+            const gameResult = document.getElementById('gameResult');
+            const scoreAElement = document.getElementById('scoreA');
+            const scoreBElement = document.getElementById('scoreB');
+            const roundScoreAElement = document.getElementById('roundScoreA');
+            const roundScoreBElement = document.getElementById('roundScoreB');
+            const resultTitleElement = document.getElementById('resultTitle');
+            const resultDescriptionElement = document.getElementById('resultDescription');
+            const currentRewardElement = document.getElementById('currentReward');
+            const leftPull = document.querySelector('.left-pull');
+            const rightPull = document.querySelector('.right-pull');
+            const dogEmoji = document.querySelector('.dog-emoji');
+            const playerBArea = document.getElementById('playerBArea');
+            const humanVsHumanBtn = document.getElementById('humanVsHuman');
+            const humanVsAIBtn = document.getElementById('humanVsAI');
+            const historyBody = document.getElementById('historyBody');
+            const clearHistoryBtn = document.getElementById('clearHistory');
+            // 玩家选项容器
+            const playerAOptions = document.getElementById('playerAOptions');
+            const playerBOptions = document.getElementById('playerBOptions');
+
+            // 初始化游戏
+            function initGame() {
+                gameState = {
+                    gameMode: gameState.gameMode || null,
+                    playerA: { choice: null, score: 0 },
+                    playerB: { choice: null, score: 0 },
+                    round: 0,
+                    choicesMade: 0
+                };
+
+                updateScores();
+                resetChoices();
+                gameResult.style.display = 'none';
+                updateRewardStatus();
+
+                // 重置动画
+                leftPull.style.opacity = '0';
+                rightPull.style.opacity = '0';
+                dogEmoji.style.transform = 'translateX(0)';
+
+                // 根据游戏模式设置UI
+                if (gameState.gameMode === 'humanVsAI') {
+                    // 人机模式下禁用玩家B的选择按钮
+                    const playerBButtons = document.querySelectorAll('.option-btn[data-player="B"]');
+                    playerBButtons.forEach(btn => {
+                        btn.classList.add('ai-disabled');
+                    });
+                    document.querySelector('#playerBArea .player-title').textContent = '罗姐B (AI)';
+                    // 显示玩家A选项
+                    playerAOptions.classList.remove('options-hidden');
+                } else if (gameState.gameMode === 'humanVsHuman') {
+                    // 双人模式下启用玩家B的选择按钮
+                    const playerBButtons = document.querySelectorAll('.option-btn[data-player="B"]');
+                    playerBButtons.forEach(btn => {
+                        btn.classList.remove('ai-disabled');
+                    });
+                    document.querySelector('#playerBArea .player-title').textContent = '罗姐B (玩家2)';
+                    // 显示双方选项
+                    playerAOptions.classList.remove('options-hidden');
+                    playerBOptions.classList.remove('options-hidden');
+                }
+
+                // 加载并显示游戏记录
+                loadAndDisplayHistory();
+            }
+
+            // 加载游戏记录
+            function loadGameHistory() {
+                const history = localStorage.getItem('shibaGameHistory');
+                return history ? JSON.parse(history) : [];
+            }
+
+            // 保存游戏记录
+            function saveGameRecord(record) {
+                const history = loadGameHistory();
+                history.push(record);
+                localStorage.setItem('shibaGameHistory', JSON.stringify(history));
+                // 更新显示
+                loadAndDisplayHistory();
+            }
+
+            // 加载并显示游戏记录
+            function loadAndDisplayHistory() {
+                const history = loadGameHistory();
+                historyBody.innerHTML = '';
+
+                // 倒序显示（最新的在最上面）
+                history.reverse().forEach(record => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${record.gameMode === 'humanVsHuman' ? '双人对战' : '人机对战'}</td>
+                        <td>${record.round}</td>
+                        <td>${record.choiceA === 'pull' ? '拉' : '不拉'}</td>
+                        <td>${record.choiceB === 'pull' ? '拉' : '不拉'}</td>
+                        <td>${record.scoreA}</td>
+                        <td>${record.scoreB}</td>
+                        <td>${record.time}</td>
+                    `;
+                    historyBody.appendChild(row);
+                });
+            }
+
+            // 清空游戏记录
+            function clearGameHistory() {
+                if (confirm('确定要清空所有游戏记录吗？')) {
+                    localStorage.removeItem('shibaGameHistory');
+                    loadAndDisplayHistory();
+                }
+            }
+
+            // AI选择策略（简单的智能逻辑）
+            function aiMakeChoice() {
+                // 简单的AI策略：根据当前分数和历史选择来决策
+                const randomFactor = Math.random();
+
+                // 70%概率根据策略选择，30%随机
+                if (randomFactor < 0.7) {
+                    // 如果AI分数落后，更倾向于选择"拉"
+                    if (gameState.playerB.score < gameState.playerA.score) {
+                        return 'pull';
+                    }
+                    // 如果AI分数领先，更倾向于选择"不拉"
+                    else if (gameState.playerB.score > gameState.playerA.score) {
+                        return 'not-pull';
+                    }
+                    // 分数相等时，随机选择
+                    else {
+                        return Math.random() > 0.5 ? 'pull' : 'not-pull';
+                    }
+                } else {
+                    // 随机选择
+                    return Math.random() > 0.5 ? 'pull' : 'not-pull';
+                }
+            }
+
+            // 更新分数显示
+            function updateScores() {
+                scoreAElement.textContent = gameState.playerA.score;
+                scoreBElement.textContent = gameState.playerB.score;
+            }
+
+            // 重置选择
+            function resetChoices() {
+                gameState.playerA.choice = null;
+                gameState.playerB.choice = null;
+                gameState.choicesMade = 0;
+
+                // 移除所有按钮的选中状态
+                optionButtons.forEach(button => {
+                    button.classList.remove('selected');
+                });
+
+                // 双人模式下显示选项按钮
+                if (gameState.gameMode === 'humanVsHuman') {
+                    playerAOptions.classList.remove('options-hidden');
+                    playerBOptions.classList.remove('options-hidden');
+                } else if (gameState.gameMode === 'humanVsAI') {
+                    playerAOptions.classList.remove('options-hidden');
+                }
+
+                // 如果是人机模式，AI还没做出选择
+                if (gameState.gameMode === 'humanVsAI') {
+                    // AI会在玩家A选择后自动做出选择
+                }
+            }
+
+            // 隐藏玩家选项按钮
+            function hidePlayerOptions(player) {
+                if (player === 'A') {
+                    playerAOptions.classList.add('options-hidden');
+                } else if (player === 'B') {
+                    playerBOptions.classList.add('options-hidden');
+                }
+            }
+
+            // 处理玩家选择
+            optionButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    if (!gameState.gameMode) {
+                        alert('请先选择游戏模式！');
+                        return;
+                    }
+
+                    const player = this.getAttribute('data-player');
+                    const choice = this.getAttribute('data-choice');
+
+                    // 如果该玩家已经做出选择，先移除之前的选中状态
+                    const playerButtons = document.querySelectorAll(`.option-btn[data-player="${player}"]`);
+                    playerButtons.forEach(btn => {
+                        btn.classList.remove('selected');
+                    });
+
+                    // 设置新的选择
+                    this.classList.add('selected');
+
+                    // 双人模式下，点击后隐藏当前玩家的选项按钮
+                    if (gameState.gameMode === 'humanVsHuman') {
+                        hidePlayerOptions(player);
+                    }
+
+                    if (player === 'A') {
+                        gameState.playerA.choice = choice;
+
+                        // 如果是人机模式，玩家A选择后AI自动选择
+                        if (gameState.gameMode === 'humanVsAI') {
+                            // 隐藏玩家A选项
+                            hidePlayerOptions('A');
+                            // 模拟AI思考延迟
+                            setTimeout(() => {
+                                const aiChoice = aiMakeChoice();
+                                gameState.playerB.choice = aiChoice;
+
+                                // 显示AI的选择
+                                const aiButton = document.querySelector(`.option-btn[data-player="B"][data-choice="${aiChoice}"]`);
+                                aiButton.classList.add('selected');
+
+                                gameState.choicesMade = 2;
+                                calculateRoundResult();
+                            }, 800); // 800ms延迟，模拟思考
+                        } else {
+                            gameState.choicesMade++;
+                        }
+                    } else {
+                        // 双人模式下处理玩家B的选择
+                        gameState.playerB.choice = choice;
+                        gameState.choicesMade++;
+                    }
+
+                    // 双人模式下，如果双方都做出了选择，自动显示结果
+                    if (gameState.gameMode === 'humanVsHuman' && gameState.choicesMade === 2) {
+                        // 延迟一点显示结果，让体验更流畅
+                        setTimeout(() => {
+                            calculateRoundResult();
+                        }, 300);
+                    }
+                });
+            });
+
+            // 选择游戏模式
+            humanVsHumanBtn.addEventListener('click', function() {
+                gameState.gameMode = 'humanVsHuman';
+                initGame();
+                alert('已选择双人对战模式！选择后按钮会隐藏，双方选完后显示结果');
+            });
+
+            humanVsAIBtn.addEventListener('click', function() {
+                gameState.gameMode = 'humanVsAI';
+                initGame();
+                alert('已选择人机对战模式！您将扮演张姐A，与AI控制的罗姐B对战。');
+            });
+
+            // 开始新一轮
+            startRoundButton.addEventListener('click', function() {
+                if (!gameState.gameMode) {
+                    alert('请先选择游戏模式！');
+                    return;
+                }
+
+                if (gameState.choicesMade === 2) {
+                    resetChoices();
+                    gameResult.style.display = 'none';
+
+                    // 重置动画
+                    leftPull.style.opacity = '0';
+                    rightPull.style.opacity = '0';
+                    dogEmoji.style.transform = 'translateX(0)';
+                } else {
+                    alert('请完成当前回合的选择后再开始新一轮！');
+                }
+            });
+
+            // 重置游戏
+            resetGameButton.addEventListener('click', function() {
+                if (confirm('确定要重置游戏吗？当前分数将被清空。')) {
+                    initGame();
+                }
+            });
+
+            // 清空记录按钮
+            clearHistoryBtn.addEventListener('click', clearGameHistory);
+
+            // 计算回合结果
+            function calculateRoundResult() {
+                gameState.round++;
+
+                const choiceA = gameState.playerA.choice;
+                const choiceB = gameState.playerB.choice;
+
+                let scoreA = 0;
+                let scoreB = 0;
+                let resultText = '';
+
+                // 根据报酬矩阵计算得分
+                if (choiceA === 'not-pull' && choiceB === 'not-pull') {
+                    scoreA = 0;
+                    scoreB = -1;
+                    resultText = '双方都选择"不拉"，柴犬没有受到伤害，但罗姐B因消极态度被扣分';
+                } else if (choiceA === 'not-pull' && choiceB === 'pull') {
+                    scoreA = -1;
+                    scoreB = 1;
+                    resultText = '张姐A选择"不拉"而罗姐B选择"拉"，罗姐B显得更有决心';
+                } else if (choiceA === 'pull' && choiceB === 'not-pull') {
+                    scoreA = 2;
+                    scoreB = -2;
+                    resultText = '张姐A选择"拉"而罗姐B选择"不拉"，张姐A表现出强烈的主人意识';
+                } else if (choiceA === 'pull' && choiceB === 'pull') {
+                    scoreA = -2;
+                    scoreB = 0;
+                    resultText = '双方都选择"拉"，柴犬受到伤害，张姐A因伤害动物被扣分';
+                }
+
+                // 更新分数
+                gameState.playerA.score += scoreA;
+                gameState.playerB.score += scoreB;
+
+                // 显示结果
+                roundScoreAElement.textContent = scoreA;
+                roundScoreBElement.textContent = scoreB;
+
+                const choiceAText = choiceA === 'pull' ? '拉' : '不拉';
+                const choiceBText = choiceB === 'pull' ? '拉' : '不拉';
+
+                resultDescriptionElement.textContent = `张姐A选择了【${choiceAText}】，罗姐B选择了【${choiceBText}】 - ${resultText}`;
+                resultTitleElement.textContent = `第${gameState.round}轮结果`;
+
+                // 显示动画
+                showPullAnimation(choiceA, choiceB);
+
+                // 显示结果区域
+                gameResult.style.display = 'block';
+
+                // 更新分数显示
+                updateScores();
+
+                // 更新奖励状态
+                updateRewardStatus();
+
+                // 保存游戏记录
+                const record = {
+                    gameMode: gameState.gameMode,
+                    round: gameState.round,
+                    choiceA: choiceA,
+                    choiceB: choiceB,
+                    scoreA: scoreA,
+                    scoreB: scoreB,
+                    totalScoreA: gameState.playerA.score,
+                    totalScoreB: gameState.playerB.score,
+                    time: new Date().toLocaleString()
+                };
+                saveGameRecord(record);
+            }
+
+            // 显示拉扯动画
+            function showPullAnimation(choiceA, choiceB) {
+                // 重置位置
+                dogEmoji.style.transform = 'translateX(0)';
+
+                // 根据选择显示动画
+                if (choiceA === 'pull') {
+                    leftPull.style.opacity = '1';
+                }
+
+                if (choiceB === 'pull') {
+                    rightPull.style.opacity = '1';
+                }
+
+                // 根据结果移动柴犬
+                setTimeout(() => {
+                    if (choiceA === 'pull' && choiceB !== 'pull') {
+                        dogEmoji.style.transform = 'translateX(-30px)';
+                    } else if (choiceB === 'pull' && choiceA !== 'pull') {
+                        dogEmoji.style.transform = 'translateX(30px)';
+                    } else if (choiceA === 'pull' && choiceB === 'pull') {
+                        // 双方都拉，柴犬会抖动
+                        dogEmoji.style.animation = 'shake 0.5s ease-in-out';
+                        setTimeout(() => {
+                            dogEmoji.style.animation = '';
+                        }, 500);
+                    }
+                }, 500);
+            }
+
+            // 更新奖励状态
+            function updateRewardStatus() {
+                const totalScore = Math.max(gameState.playerA.score, gameState.playerB.score);
+                let rewardLevel = '暂无';
+
+                if (totalScore >= 10) {
+                    rewardLevel = '高级巧克力礼盒 🏆';
+                } else if (totalScore >= 5) {
+                    rewardLevel = '精美贴纸套装 🎁';
+                } else if (totalScore >= 1) {
+                    rewardLevel = '可爱小贴纸 ✨';
+                }
+
+                currentRewardElement.textContent = `您当前的奖励级别：${rewardLevel}`;
+            }
+
+            // 添加抖动动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes shake {
+                    0% { transform: translateX(0); }
+                    25% { transform: translateX(-5px); }
+                    50% { transform: translateX(5px); }
+                    75% { transform: translateX(-5px); }
+                    100% { transform: translateX(0); }
+                }
+            `;
+            document.head.appendChild(style);
+
+            // 初始化游戏并加载记录
+            initGame();
+            loadAndDisplayHistory();
+        });
+    </script>
+</body>
+</html>
